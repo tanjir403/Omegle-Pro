@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VideoChatNow - With AI Chat Companion</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 2rem;
+            color: #3498db;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+        
+        .main-content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .video-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .video-wrapper {
+            background: #1a2a6c;
+            border-radius: 10px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #000;
+            border-radius: 8px;
+        }
+        
+        .video-label {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #d35400;
+        }
+        
+        .status-container {
+            text-align: center;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #e9ecef;
+            border-radius: 20px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+        
+        .status.connecting {
+            background: #ffeaa7;
+            color: #d35400;
+        }
+        
+        .status.connected {
+            background: #55efc4;
+            color: #00b894;
+        }
+        
+        .chat-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .message {
+            padding: 10px 15px;
+            border-radius: 8px;
+            max-width: 80%;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.received {
+            background: #dfe6e9;
+            margin-right: auto;
+        }
+        
+        .message.sent {
+            background: #3498db;
+            color: white;
+            margin-left: auto;
+        }
+        
+        .message.ai {
+            background: #9b59b6;
+            color: white;
+            margin-right: auto;
+            border-bottom-left-radius: 0;
+        }
+        
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .chat-input button {
+            padding: 12px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .user-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .user-info h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .tech-specs {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .tech-specs h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .specs-list {
+            list-style-type: none;
+        }
+        
+        .specs-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .specs-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .specs-list i {
+            color: #3498db;
+        }
+        
+        .ai-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .ai-panel h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .ai-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .ai-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #e8f4fc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .ai-option:hover {
+            background: #d1e9fa;
+        }
+        
+        .ai-option.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .disclaimer {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            text-align: center;
+            max-width: 1200px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-video"></i>
+                <div>
+                    <h1>VideoChatNow</h1>
+                    <p class="tagline">Real-time video conversations with AI companion</p>
+                </div>
+            </div>
+            <div class="user-count">
+                <i class="fas fa-users"></i> 2,431 online now
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="video-container">
+                <div class="status-container">
+                    <div class="status" id="status">Ready to connect</div>
+                    <p>Your connection is secure and encrypted</p>
+                </div>
+                
+                <div class="video-wrapper">
+                    <video id="localVideo" autoplay muted></video>
+                    <div class="video-label">You <i class="fas fa-microphone-slash"></i></div>
+                </div>
+                
+                <div class="video-wrapper">
+                    <video id="remoteVideo" autoplay></video>
+                    <div class="video-label" id="partnerLabel">Stranger <i class="fas fa-volume-up"></i></div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-primary" id="startBtn">
+                        <i class="fas fa-play"></i> Start Chat
+                    </button>
+                    <button class="btn btn-success" id="nextBtn" disabled>
+                        <i class="fas fa-random"></i> Next
+                    </button>
+                    <button class="btn btn-danger" id="stopBtn" disabled>
+                        <i class="fas fa-stop"></i> Stop
+                    </button>
+                    <button class="btn btn-warning" id="aiBtn">
+                        <i class="fas fa-robot"></i> AI Mode
+                    </button>
+                </div>
+
+                <div class="ai-panel">
+                    <h3><i class="fas fa-robot"></i> AI Companion</h3>
+                    <div class="ai-options">
+                        <div class="ai-option" data-persona="friendly">
+                            <i class="fas fa-smile"></i>
+                            <span>Friendly Chat</span>
+                        </div>
+                        <div class="ai-option" data-persona="language">
+                            <i class="fas fa-language"></i>
+                            <span>Language Practice</span>
+                        </div>
+                        <div class="ai-option" data-persona="tech">
+                            <i class="fas fa-laptop-code"></i>
+                            <span>Tech Discussion</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="chat-container" id="chatContainer">
+                    <div class="message received">
+                        Hello there! How are you doing today?
+                    </div>
+                    <div class="message sent">
+                        I'm good, thanks! Nice to meet you.
+                    </div>
+                    <div class="message received">
+                        Where are you from? I'm from Spain.
+                    </div>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="messageInput" placeholder="Type your message here...">
+                    <button id="sendBtn">
+                        <i class="fas fa-paper-plane"></i> Send
+                    </button>
+                </div>
+                
+                <div class="user-info">
+                    <h3><i class="fas fa-user"></i> Current Connection</h3>
+                    <div class="info-item">
+                        <span>Type:</span>
+                        <span id="connectionType">Human</span>
+                    </div>
+                    <div class="info-item">
+                        <span>Persona:</span>
+                        <span id="aiPersona">Not active</span>
+                    </div>
+                    <div class="info-item">
+                        <span>Connection:</span>
+                        <span>Excellent</span>
+                    </div>
+                    <div class="info-item">
+                        <span>Time talking:</span>
+                        <span id="timeTalking">02:45</span>
+                    </div>
+                </div>
+                
+                <div class="tech-specs">
+                    <h3><i class="fas fa-cogs"></i> Technical Information</h3>
+                    <ul class="specs-list">
+                        <li><i class="fas fa-check-circle"></i> WebRTC connection established</li>
+                        <li><i class="fas fa-check-circle"></i> DTLS-SRTP encryption active</li>
+                        <li><i class="fas fa-check-circle"></i> HD video quality (720p)</li>
+                        <li><i class="fas fa-check-circle"></i> Opus audio codec</li>
+                        <li><i class="fas fa-check-circle"></i> VP8 video codec</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="disclaimer">
+        <strong>Note:</strong> This is a frontend demonstration of a real-time video chat application with simulated AI. A full implementation would require a backend signaling server, STUN/TURN servers, and WebRTC handling for actual peer-to-peer connections.
+    </div>
+    
+    <footer>
+        <p>VideoChatNow &copy; 2023 | Privacy Policy | Terms of Service</p>
+        <p>Please be respectful to other users. Report any inappropriate behavior.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const statusIndicator = document.getElementById('status');
+            const startBtn = document.getElementById('startBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const aiBtn = document.getElementById('aiBtn');
+            const messageInput = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const chatContainer = document.getElementById('chatContainer');
+            const localVideo = document.getElementById('localVideo');
+            const remoteVideo = document.getElementById('remoteVideo');
+            const timeTalking = document.getElementById('timeTalking');
+            const connectionType = document.getElementById('connectionType');
+            const aiPersona = document.getElementById('aiPersona');
+            const partnerLabel = document.getElementById('partnerLabel');
+            const aiOptions = document.querySelectorAll('.ai-option');
+            
+            // State variables
+            let isConnected = false;
+            let isMicOn = true;
+            let isCameraOn = true;
+            let isAIMode = false;
+            let currentAIPersona = 'friendly';
+            let chatMessages = [
+                { text: "Hello there! How are you doing today?", type: "received" },
+                { text: "I'm good, thanks! Nice to meet you.", type: "sent" },
+                { text: "Where are you from? I'm from Spain.", type: "received" }
+            ];
+            let callTimer = null;
+            let secondsTalking = 165; // 2:45 in seconds
+            
+            // AI Responses by persona
+            const aiResponses = {
+                friendly: [
+                    "That's really interesting! Tell me more about that.",
+                    "I appreciate you sharing that with me. How did that make you feel?",
+                    "I've had similar experiences too! What do you think about...",
+                    "That's wonderful! I'm happy to hear you're doing well.",
+                    "I understand completely. Life can be like that sometimes.",
+                    "What are your hobbies? I love learning about people's interests!",
+                    "That sounds exciting! Have you always been interested in that?",
+                    "I'd love to hear more about your experiences with that."
+                ],
+                language: [
+                    "Hello! How are you doing today? My name is Alex. What's your name?",
+                    "That's a great name! Where are you from? I'm from Canada.",
+                    "What languages are you learning? I can help you practice English!",
+                    "Your pronunciation is very good! Keep practicing every day.",
+                    "Try to use complete sentences when you speak. It will help you improve faster.",
+                    "Let me know if you want to practice any specific vocabulary words.",
+                    "Remember to use the past tense when talking about yesterday.",
+                    "That's almost correct! The right way to say it is: 'I have been to Paris.'"
+                ],
+                tech: [
+                    "Have you tried the new JavaScript framework that was released recently?",
+                    "I'm really excited about the advancements in AI technology these days.",
+                    "What programming languages are you most comfortable with?",
+                    "I think web development is moving towards more component-based architectures.",
+                    "Do you prefer frontend or backend development? I find both fascinating.",
+                    "The future of VR technology looks promising, don't you think?",
+                    "I've been experimenting with machine learning APIs lately. They're powerful!",
+                    "What tech project are you currently working on? I'd love to hear about it."
+                ]
+            };
+            
+            // Initialize
+            updateTalkingTime();
+            
+            // Simulate getting user media
+            startBtn.addEventListener('click', function() {
+                statusIndicator.textContent = "Connecting...";
+                statusIndicator.className = "status connecting";
+                
+                // Simulate getting user media
+                navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+                    .then(function(stream) {
+                        localVideo.srcObject = stream;
+                        startBtn.disabled = true;
+                        nextBtn.disabled = false;
+                        stopBtn.disabled = false;
+                        
+                        // Simulate connection process
+                        setTimeout(function() {
+                            isConnected = true;
+                            statusIndicator.textContent = "Connected";
+                            statusIndicator.className = "status connected";
+                            
+                            // Simulate remote video (using a placeholder)
+                            remoteVideo.src = "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4";
+                            remoteVideo.loop = true;
+                            
+                            // Start call timer
+                            startCallTimer();
+                            
+                            // Add welcome message
+                            if (isAIMode) {
+                                addMessage("Hi! I'm your AI chat companion. How can I help you today?", "ai");
+                                partnerLabel.innerHTML = "AI Companion <i class='fas fa-robot'></i>";
+                            } else {
+                                addMessage("Hi! I'm Maria from Barcelona. Nice to meet you!", "received");
+                            }
+                        }, 2000);
+                    })
+                    .catch(function(err) {
+                        statusIndicator.textContent = "Error accessing camera/microphone";
+                        console.error('Error accessing media devices.', err);
+                    });
+            });
+            
+            // Next button
+            nextBtn.addEventListener('click', function() {
+                statusIndicator.textContent = "Finding someone new...";
+                statusIndicator.className = "status connecting";
+                
+                nextBtn.disabled = true;
+                stopBtn.disabled = true;
+                
+                // Reset timer
+                clearInterval(callTimer);
+                secondsTalking = 0;
+                updateTalkingTime();
+                
+                // Clear chat messages
+                chatContainer.innerHTML = '';
+                chatMessages = [];
+                
+                // Simulate finding new stranger
+                setTimeout(function() {
+                    isConnected = true;
+                    statusIndicator.textContent = "Connected";
+                    statusIndicator.className = "status connected";
+                    
+                    nextBtn.disabled = false;
+                    stopBtn.disabled = false;
+                    
+                    // Simulate new remote video
+                    remoteVideo.src = "https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4";
+                    remoteVideo.loop = true;
+                    
+                    // Start call timer
+                    startCallTimer();
+                    
+                    // Add welcome message from new connection
+                    if (isAIMode) {
+                        addMessage("Hello! I'm your AI companion. What would you like to talk about?", "ai");
+                        partnerLabel.innerHTML = "AI Companion <i class='fas fa-robot'></i>";
+                    } else {
+                        addMessage("Hello! I'm Alex from Canada. How are you?", "received");
+                        partnerLabel.innerHTML = "Stranger <i class='fas fa-volume-up'></i>";
+                    }
+                }, 3000);
+            });
+            
+            // Stop button
+            stopBtn.addEventListener('click', function() {
+                isConnected = false;
+                statusIndicator.textContent = "Disconnected";
+                statusIndicator.className = "status";
+                
+                // Stop all tracks
+                if (localVideo.srcObject) {
+                    localVideo.srcObject.getTracks().forEach(track => track.stop());
+                }
+                
+                remoteVideo.src = "";
+                
+                startBtn.disabled = false;
+                nextBtn.disabled = true;
+                stopBtn.disabled = true;
+                
+                // Stop call timer
+                clearInterval(callTimer);
+                
+                // Add disconnected message
+                addMessage("You ended the chat.", "received");
+            });
+            
+            // AI Mode toggle
+            aiBtn.addEventListener('click', function() {
+                isAIMode = !isAIMode;
+                if (isAIMode) {
+                    aiBtn.innerHTML = '<i class="fas fa-user-friends"></i> Human Mode';
+                    aiBtn.style.background = '#9b59b6';
+                    connectionType.textContent = "AI Companion";
+                    aiPersona.textContent = capitalizeFirst(currentAIPersona);
+                    partnerLabel.innerHTML = "AI Companion <i class='fas fa-robot'></i>";
+                    
+                    if (isConnected) {
+                        addMessage("I'm now your AI chat companion. What would you like to talk about?", "ai");
+                    }
+                } else {
+                    aiBtn.innerHTML = '<i class="fas fa-robot"></i> AI Mode';
+                    aiBtn.style.background = '';
+                    connectionType.textContent = "Human";
+                    aiPersona.textContent = "Not active";
+                    partnerLabel.innerHTML = "Stranger <i class='fas fa-volume-up'></i>";
+                    
+                    if (isConnected) {
+                        addMessage("You've been connected with a human partner.", "received");
+                    }
+                }
+            });
+            
+            // AI Persona selection
+            aiOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    if (!isAIMode) {
+                        alert("Please enable AI mode first!");
+                        return;
+                    }
+                    
+                    // Update active class
+                    aiOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update persona
+                    currentAIPersona = this.dataset.persona;
+                    aiPersona.textContent = capitalizeFirst(currentAIPersona);
+                    
+                    // Add AI message about the change
+                    if (isConnected) {
+                        addMessage(`I've switched to ${currentAIPersona} mode. How can I help you?`, "ai");
+                    }
+                });
+            });
+            
+            // Send message
+            sendBtn.addEventListener('click', sendMessage);
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            function sendMessage() {
+                const message = messageInput.value.trim();
+                if (message) {
+                    addMessage(message, "sent");
+                    messageInput.value = '';
+                    
+                    // Simulate response after a delay
+                    setTimeout(() => {
+                        if (isAIMode && isConnected) {
+                            // AI response
+                            const responses = aiResponses[currentAIPersona];
+                            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                            addMessage(randomResponse, "ai");
+                        } else if (isConnected) {
+                            // Human response simulation
+                            const responses = [
+                                "Interesting! Tell me more.",
+                                "I've never thought about it that way.",
+                                "Where are you from?",
+                                "What do you do for fun?",
+                                "That's cool! I like that too.",
+                                "I agree with you on that.",
+                                "What's your favorite type of music?",
+                                "Have you traveled anywhere interesting recently?"
+                            ];
+                            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                            addMessage(randomResponse, "received");
+                        }
+                    }, 1000);
+                }
+            }
+            
+            function addMessage(text, type) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message', type);
+                messageElement.textContent = text;
+                
+                chatContainer.appendChild(messageElement);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                
+                // Store message
+                chatMessages.push({ text, type });
+            }
+            
+            function startCallTimer() {
+                clearInterval(callTimer);
+                callTimer = setInterval(function() {
+                    secondsTalking++;
+                    updateTalkingTime();
+                }, 1000);
+            }
+            
+            function updateTalkingTime() {
+                const minutes = Math.floor(secondsTalking / 60);
+                const seconds = secondsTalking % 60;
+                timeTalking.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            function capitalizeFirst(string) {
+                return string.charAt(0).toUpperCase() + string.slice(1);
+            }
+        });
+    </script>
+</body>
+</html>
